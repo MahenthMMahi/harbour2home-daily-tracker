@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/tracker?route=:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

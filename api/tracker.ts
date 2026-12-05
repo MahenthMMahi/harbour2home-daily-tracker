@@ -4,7 +4,11 @@ import { handleApi } from "./_lib/router.js";
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const proto = (req.headers["x-forwarded-proto"] as string) || "https";
   const host = req.headers.host || "localhost";
-  const url = `${proto}://${host}${req.url}`;
+  const url = new URL(req.url || "/", `${proto}://${host}`);
+  if (url.pathname === "/api/tracker" && typeof req.query.route === "string") {
+    url.pathname = "/api/" + req.query.route;
+    url.searchParams.delete("route");
+  }
   const headers = new Headers();
   for (const [key, value] of Object.entries(req.headers)) {
     if (!value) continue;
