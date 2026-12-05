@@ -6,7 +6,7 @@ export function sheetsConfigured() {
   return Boolean(process.env.GOOGLE_SHEETS_ID && (process.env.GOOGLE_SERVICE_ACCOUNT_JSON || process.env.GOOGLE_SERVICE_ACCOUNT_JSON_BASE64));
 }
 
-export function useMockStore() {
+export function mockStoreEnabled() {
   if (process.env.USE_MOCK_STORE === "true") return true;
   if (process.env.USE_MOCK_STORE === "false") return false;
   return !sheetsConfigured();

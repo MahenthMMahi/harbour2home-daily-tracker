@@ -188,13 +188,15 @@ export type ReportPayload = {
 export type SyncOpType = "create" | "update" | "delete";
 export type SyncEntity = "fish" | "purchase" | "sale" | "expense" | "closing";
 
-export type SyncItem = {
+type SyncItemBase = {
   id: string;
   entity: SyncEntity;
-  op: SyncOpType;
-  payload: unknown;
   createdAt: string;
 };
+export type SyncItem =
+  | (SyncItemBase & { op: "create" | "update"; payload: SyncPayload })
+  | (SyncItemBase & { op: "delete"; payload?: SyncPayload });
+export type SyncPayload = Record<string, unknown> | unknown[];
 
 export type StoreSnapshot = {
   fish: Fish[];

@@ -24,8 +24,8 @@ let singleton: DataStore | null = null;
 let source: "sheets" | "mock" | null = null;
 
 export async function getStore(): Promise<DataStore> {
-  const { useMockStore } = await import("./env");
-  const mock = useMockStore();
+  const { mockStoreEnabled } = await import("./env");
+  const mock = mockStoreEnabled();
   if (singleton && source === (mock ? "mock" : "sheets")) return singleton;
   if (mock) {
     const { MockStore } = await import("./mock-store");

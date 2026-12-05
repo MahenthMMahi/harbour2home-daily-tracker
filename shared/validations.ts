@@ -26,8 +26,7 @@ export const purchaseInput = z.object({
   remarks: z.string().trim().max(500).default("")
 });
 
-export const saleInput = z
-  .object({
+export const saleInputBase = z.object({
     id: uuid.optional(),
     businessDate: dateStr,
     timestamp: z.string().datetime(),
@@ -42,8 +41,9 @@ export const saleInput = z
     creditAmount: money.optional().default(0),
     location: z.string().trim().max(120).default(""),
     remarks: z.string().trim().max(500).default("")
-  })
-  .superRefine((val, ctx) => {
+  });
+
+export const saleInput = saleInputBase.superRefine((val, ctx) => {
     if (val.paymentMethod === "mixed") {
       const sum = (val.cashAmount ?? 0) + (val.upiAmount ?? 0) + (val.creditAmount ?? 0);
       const total = val.totalAmount ?? val.quantityKg * val.sellingRate;
@@ -99,14 +99,15 @@ export const reportQuery = z.object({
   to: dateStr.optional()
 });
 
-export const syncInput = z.object({
-  items: z.array(
-    z.object({
-      id: uuid,
-      entity: z.enum(["fish", "purchase", "sale", "expense", "closing"]),
-      op: z.enum(["create", "update", "delete"]),
-      payload: z.unknown(),
-      createdAt: z.string()
-    })
-  )
-});
+const syncItemBase = {
+  id: uuid,
+  entity: z.enum(["fish", "purchase", "sale", "expense", "closing"]),
+  createdAt: z.string()
+};
+
+export const syncItemInput = z.discriminatedUnion("op", [
+  z.object({ ...syncItemBase, op: z.enum(["create", "update"]), payload: z.union([z.record(z.string(), z.unknown()), z.array(z.unknown())]) }),
+  z.object({ ...syncItemBase, op: z.literal("delete"), payload: z.union([z.record(z.string(), z.unknown()), z.array(z.unknown())]).optional() })
+]);
+
+export const syncInput = z.object({ items: z.array(syncItemInput) });

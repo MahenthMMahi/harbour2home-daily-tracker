@@ -4,7 +4,6 @@ import type {
   DailyClosing,
   DashboardStats,
   DateRange,
-  Expense,
   Fish,
   Purchase,
   ReportPayload,

@@ -13,7 +13,9 @@ const listeners = new Set<() => void>();
 
 export function subscribeSync(fn: () => void) {
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  return () => {
+    listeners.delete(fn);
+  };
 }
 
 function notify() {

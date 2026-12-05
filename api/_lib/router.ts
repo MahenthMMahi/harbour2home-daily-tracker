@@ -10,10 +10,11 @@ import {
   purchaseInput,
   reportQuery,
   saleInput,
+  saleInputBase,
   syncInput
 } from "../../shared/validations";
 import { checkOwnerPassword, clearSessionCookie, createSessionCookie, loginAllowed, readSession } from "./auth";
-import { useMockStore } from "./env";
+import { mockStoreEnabled } from "./env";
 import { newId, nowIso } from "./ids";
 import { getStore } from "./store";
 
@@ -23,7 +24,7 @@ export async function handleApi(request: Request): Promise<Response> {
   const method = request.method.toUpperCase();
 
   if (path === "/api/health") {
-    return json({ ok: true, mock: useMockStore() });
+    return json({ ok: true, mock: mockStoreEnabled() });
   }
 
   if (path === "/api/auth/login" && method === "POST") {
@@ -42,8 +43,8 @@ export async function handleApi(request: Request): Promise<Response> {
 
   const session = readSession(request.headers.get("cookie"));
   if (path === "/api/auth/me" && method === "GET") {
-    if (!session) return json({ authenticated: false, mock: useMockStore() });
-    return json({ authenticated: true, mock: useMockStore() });
+    if (!session) return json({ authenticated: false, mock: mockStoreEnabled() });
+    return json({ authenticated: true, mock: mockStoreEnabled() });
   }
 
   if (!session) return json({ error: "Unauthorized" }, 401);
@@ -149,12 +150,14 @@ export async function handleApi(request: Request): Promise<Response> {
     }
     const saleId = matchId(path, "/api/sales/");
     if (saleId && method === "PATCH") {
-      const parsed = saleInput.partial().safeParse(await readJson(request));
+      const parsed = saleInputBase.partial().safeParse(await readJson(request));
       if (!parsed.success) return json({ error: parsed.error.flatten() }, 400);
       const current = (await store.listSales()).find((p) => p.id === saleId);
       if (!current) return json({ error: "Not found" }, 404);
       const merged = { ...current, ...parsed.data, id: saleId, updatedAt: nowIso() };
       merged.totalAmount = merged.totalAmount || saleAmount(merged.quantityKg, merged.sellingRate);
+      const validated = saleInput.safeParse(merged);
+      if (!validated.success) return json({ error: validated.error.flatten() }, 400);
       Object.assign(merged, splitPayment(merged.paymentMethod, merged.totalAmount, merged.cashAmount, merged.upiAmount, merged.creditAmount));
       return json({ item: await store.upsertSale(merged) });
     }

@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { DailyClosing, Expense, Fish, Purchase, Sale, SyncEntity, SyncItem, SyncOpType } from "../../shared/types";
+import type { DailyClosing, Expense, Fish, Purchase, Sale, SyncEntity, SyncItem, SyncOpType, SyncPayload } from "../../shared/types";
 
 export type CachedTables = {
   fish: Fish;
@@ -34,8 +34,15 @@ class HarbourDB extends Dexie {
 
 export const db = new HarbourDB();
 
-export async function queueOp(entity: SyncEntity, op: SyncOpType, payload: unknown, id: string) {
-  const item: SyncItem = { id, entity, op, payload, createdAt: new Date().toISOString() };
+export async function queueOp(entity: SyncEntity, op: "create" | "update", payload: SyncPayload, id: string): Promise<void>;
+export async function queueOp(entity: SyncEntity, op: "delete", payload: SyncPayload | undefined, id: string): Promise<void>;
+export async function queueOp(entity: SyncEntity, op: SyncOpType, payload: SyncPayload | undefined, id: string) {
+  const base = { id, entity, createdAt: new Date().toISOString() };
+  const item: SyncItem = op === "delete"
+    ? { ...base, op, ...(payload === undefined ? {} : { payload }) }
+    : payload === undefined
+      ? (() => { throw new Error("Create and update operations require a payload"); })()
+      : { ...base, op, payload };
   await db.pending.put(item);
 }
 

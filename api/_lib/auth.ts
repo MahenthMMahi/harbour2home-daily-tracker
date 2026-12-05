@@ -1,8 +1,14 @@
 import { createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
 import { isProd } from "./env";
 
-const scrypt = promisify(scryptCb);
+function scrypt(password: string, salt: Buffer, keyLength: number, options: { N: number; r: number; p: number }): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    scryptCb(password, salt, keyLength, options, (error, key) => {
+      if (error) reject(error);
+      else resolve(key);
+    });
+  });
+}
 const COOKIE = "h2h_session";
 const DAY = 60 * 60 * 24;
 
@@ -30,7 +36,7 @@ export async function hashPassword(password: string): Promise<string> {
   const N = 16384;
   const r = 8;
   const p = 1;
-  const key = (await scrypt(password, salt, 32, { N, r, p })) as Buffer;
+  const key = await scrypt(password, salt, 32, { N, r, p });
   return `scrypt$${N}$${r}$${p}$${salt.toString("base64")}$${key.toString("base64")}`;
 }
 
@@ -39,7 +45,7 @@ export async function verifyPassword(password: string, encoded: string): Promise
   if (alg !== "scrypt" || !saltB64 || !hashB64) return false;
   const salt = Buffer.from(saltB64, "base64");
   const expected = Buffer.from(hashB64, "base64");
-  const key = (await scrypt(password, salt, expected.length, { N: Number(n), r: Number(r), p: Number(p) })) as Buffer;
+  const key = await scrypt(password, salt, expected.length, { N: Number(n), r: Number(r), p: Number(p) });
   if (key.length !== expected.length) return false;
   return timingSafeEqual(key, expected);
 }
