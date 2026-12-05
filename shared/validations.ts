@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PAYMENT_METHODS } from "./types";
+import { PAYMENT_METHODS } from "./types.js";
 
 const money = z.coerce.number().finite().min(0);
 const kg = z.coerce.number().finite().min(0);

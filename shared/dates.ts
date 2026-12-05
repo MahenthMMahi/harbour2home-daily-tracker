@@ -1,4 +1,4 @@
-import { TIMEZONE, type DatePreset, type DateRange } from "./types";
+import { TIMEZONE, type DatePreset, type DateRange } from "./types.js";
 
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 

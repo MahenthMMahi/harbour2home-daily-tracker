@@ -1,9 +1,9 @@
 import { google } from "googleapis";
-import { DEFAULT_FISH } from "../../shared/types";
-import type { DailyClosing, Expense, Fish, Purchase, Sale, StoreSnapshot, SyncItem } from "../../shared/types";
-import { parseServiceAccount } from "./env";
-import { newId, nowIso } from "./ids";
-import type { DataStore } from "./store";
+import { DEFAULT_FISH } from "../../shared/types.js";
+import type { DailyClosing, Expense, Fish, Purchase, Sale, StoreSnapshot, SyncItem } from "../../shared/types.js";
+import { parseServiceAccount } from "./env.js";
+import { newId, nowIso } from "./ids.js";
+import type { DataStore } from "./store.js";
 
 export const SHEETS = {
   fish: "Fish_Master",

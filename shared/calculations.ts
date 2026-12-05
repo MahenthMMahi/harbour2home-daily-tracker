@@ -1,5 +1,5 @@
-import { inRange } from "./dates";
-import { roundKg, roundMoney, weightedAverage } from "./money";
+import { inRange } from "./dates.js";
+import { roundKg, roundMoney, weightedAverage } from "./money.js";
 import type {
   DailyClosing,
   DashboardStats,
@@ -10,8 +10,8 @@ import type {
   Sale,
   StoreSnapshot,
   ClosingLine
-} from "./types";
-import { weekdayName } from "./dates";
+} from "./types.js";
+import { weekdayName } from "./dates.js";
 
 export function purchaseAmount(quantityKg: number, purchaseRate: number): number {
   return roundMoney(quantityKg * purchaseRate);

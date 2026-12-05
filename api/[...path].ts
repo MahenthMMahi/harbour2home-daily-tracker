@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { handleApi } from "./_lib/router";
+import { handleApi } from "./_lib/router.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const proto = (req.headers["x-forwarded-proto"] as string) || "https";

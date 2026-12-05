@@ -1,9 +1,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DEFAULT_FISH } from "../../shared/types";
-import type { DailyClosing, Expense, Fish, Purchase, Sale, StoreSnapshot, SyncItem } from "../../shared/types";
-import type { DataStore } from "./store";
-import { newId, nowIso } from "./ids";
+import { DEFAULT_FISH } from "../../shared/types.js";
+import type { DailyClosing, Expense, Fish, Purchase, Sale, StoreSnapshot, SyncItem } from "../../shared/types.js";
+import type { DataStore } from "./store.js";
+import { newId, nowIso } from "./ids.js";
 
 const FILE = path.join(process.cwd(), ".data", "mock-store.json");
 

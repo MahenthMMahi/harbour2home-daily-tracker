@@ -1,7 +1,7 @@
-import { buildClosingLines, dashboardStats, buildReports, purchaseAmount, saleAmount } from "../../shared/calculations";
-import { businessDate, resolveRange } from "../../shared/dates";
-import { roundMoney } from "../../shared/money";
-import type { DailyClosing, Expense, Fish, PaymentMethod, Purchase, Sale } from "../../shared/types";
+import { buildClosingLines, dashboardStats, buildReports, purchaseAmount, saleAmount } from "../../shared/calculations.js";
+import { businessDate, resolveRange } from "../../shared/dates.js";
+import { roundMoney } from "../../shared/money.js";
+import type { DailyClosing, Expense, Fish, PaymentMethod, Purchase, Sale } from "../../shared/types.js";
 import {
   closingInput,
   expenseInput,
@@ -12,11 +12,11 @@ import {
   saleInput,
   saleInputBase,
   syncInput
-} from "../../shared/validations";
-import { checkOwnerPassword, clearSessionCookie, createSessionCookie, loginAllowed, readSession } from "./auth";
-import { mockStoreEnabled } from "./env";
-import { newId, nowIso } from "./ids";
-import { getStore } from "./store";
+} from "../../shared/validations.js";
+import { checkOwnerPassword, clearSessionCookie, createSessionCookie, loginAllowed, readSession } from "./auth.js";
+import { mockStoreEnabled } from "./env.js";
+import { newId, nowIso } from "./ids.js";
+import { getStore } from "./store.js";
 
 export async function handleApi(request: Request): Promise<Response> {
   const url = new URL(request.url);
