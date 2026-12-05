@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 204 40% 98%;
+    --foreground: 205 100% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 205 100% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 205 100% 12%;
+    --primary: 205 100% 20%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 196 100% 95%;
+    --secondary-foreground: 205 100% 20%;
+    --muted: 200 30% 94%;
+    --muted-foreground: 205 20% 40%;
+    --accent: 174 100% 39%;
+    --accent-foreground: 205 100% 12%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 204 25% 88%;
+    --input: 204 25% 88%;
+    --ring: 196 100% 43%;
+    --radius: 1rem;
+  }
+
+  .dark {
+    --background: 205 54% 8%;
+    --foreground: 200 40% 96%;
+    --card: 205 45% 12%;
+    --card-foreground: 200 40% 96%;
+    --popover: 205 45% 12%;
+    --popover-foreground: 200 40% 96%;
+    --primary: 196 100% 43%;
+    --primary-foreground: 205 100% 12%;
+    --secondary: 205 35% 18%;
+    --secondary-foreground: 200 40% 96%;
+    --muted: 205 30% 16%;
+    --muted-foreground: 200 15% 70%;
+    --accent: 174 100% 39%;
+    --accent-foreground: 205 100% 12%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 205 25% 22%;
+    --input: 205 25% 22%;
+    --ring: 174 100% 39%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 16px;
+  }
+}
+
+.ocean-gradient {
+  background: linear-gradient(135deg, #003b66 0%, #009ddc 55%, #00c9b7 100%);
+}

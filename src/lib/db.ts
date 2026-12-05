@@ -1,0 +1,44 @@
+import Dexie, { type Table } from "dexie";
+import type { DailyClosing, Expense, Fish, Purchase, Sale, SyncEntity, SyncItem, SyncOpType } from "../../shared/types";
+
+export type CachedTables = {
+  fish: Fish;
+  purchases: Purchase;
+  sales: Sale;
+  expenses: Expense;
+  closings: DailyClosing;
+};
+
+class HarbourDB extends Dexie {
+  pending!: Table<SyncItem, string>;
+  fish!: Table<Fish, string>;
+  purchases!: Table<Purchase, string>;
+  sales!: Table<Sale, string>;
+  expenses!: Table<Expense, string>;
+  closings!: Table<DailyClosing, string>;
+  meta!: Table<{ key: string; value: string }, string>;
+
+  constructor() {
+    super("harbour2home");
+    this.version(1).stores({
+      pending: "id, entity, createdAt",
+      fish: "id, name, active",
+      purchases: "id, businessDate, fishId, timestamp",
+      sales: "id, businessDate, fishId, timestamp",
+      expenses: "id, businessDate, category",
+      closings: "id, businessDate, fishId",
+      meta: "key"
+    });
+  }
+}
+
+export const db = new HarbourDB();
+
+export async function queueOp(entity: SyncEntity, op: SyncOpType, payload: unknown, id: string) {
+  const item: SyncItem = { id, entity, op, payload, createdAt: new Date().toISOString() };
+  await db.pending.put(item);
+}
+
+export async function pendingCount() {
+  return db.pending.count();
+}
