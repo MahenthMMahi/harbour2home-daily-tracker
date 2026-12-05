@@ -76,12 +76,12 @@ export function HomePage() {
           {online ? "Online" : "Offline"}
         </Badge>
         <Badge>{pending} pending sync</Badge>
-        {stats && <Badge>{stats.dataSource === "mock" ? "DEV mock store" : "Google Sheets"}</Badge>}
+        {stats && <Badge>{stats.dataSource === "mock" ? (localStorage.getItem("h2h-device-mode") === "true" ? "This device" : "DEV mock store") : "Google Sheets"}</Badge>}
       </div>
 
       {stats?.dataSource === "mock" && (
         <p className="rounded-xl bg-ocean/10 p-3 text-xs">
-          Development-only mock adapter is active. Configure Google Sheets env vars for production persistence.
+          {localStorage.getItem("h2h-device-mode") === "true" ? "Records are saved in this browser. Google Sheets is disconnected." : "Development-only mock adapter is active. Configure Google Sheets env vars for production persistence."}
         </p>
       )}
 

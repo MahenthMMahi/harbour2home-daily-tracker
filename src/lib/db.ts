@@ -19,7 +19,7 @@ class HarbourDB extends Dexie {
   meta!: Table<{ key: string; value: string }, string>;
 
   constructor() {
-    super("harbour2home");
+    super(localStorage.getItem("h2h-device-mode") === "true" ? "harbour2home-device" : "harbour2home");
     this.version(1).stores({
       pending: "id, entity, createdAt",
       fish: "id, name, active",

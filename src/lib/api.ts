@@ -7,7 +7,8 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const transport = localStorage.getItem("h2h-device-mode") === "true" ? (await import("./device-api")).deviceRequest : fetch;
+  const res = await transport(path, {
     credentials: "include",
     headers: {
       "content-type": "application/json",

@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
+
 
 export function newId() {
-  return randomUUID();
+  return crypto.randomUUID();
 }
 
 export function nowIso() {
