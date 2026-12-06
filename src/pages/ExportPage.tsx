@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { db } from "@/lib/db";
 import { api } from "@/lib/api";
 import type { Expense, Purchase, Sale } from "../../shared/types";
 
@@ -20,8 +21,8 @@ function csvCell(v: unknown) {
   return s;
 }
 
-function download(name: string, content: string) {
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+function download(name: string, content: string, type = "text/csv;charset=utf-8") {
+  const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -32,6 +33,26 @@ function download(name: string, content: string) {
 
 export function ExportPage() {
   const [busy, setBusy] = useState(false);
+
+  async function backupDevice() {
+    setBusy(true);
+    try {
+      const save = async () => {
+        const raw = localStorage.getItem("harbour2home-device-ledger");
+        const pending = await db.pending.toArray();
+        if (!raw && !pending.length) throw new Error("No device records to back up yet.");
+        const backup = { version: 1, exportedAt: new Date().toISOString(), ledger: raw ? JSON.parse(raw) : null, pending };
+        download("harbour2home-backup-" + Date.now() + ".json", JSON.stringify(backup, null, 2), "application/json");
+      };
+      if (navigator.locks) await navigator.locks.request("harbour2home-device-ledger", save);
+      else await save();
+      toast.success("Device backup downloaded");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Backup failed");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function exportAll() {
     setBusy(true);
@@ -58,6 +79,9 @@ export function ExportPage() {
       <p className="text-sm text-muted-foreground">
         Downloads UTF-8 CSV with a BOM so Excel opens Indian currency and Malayalam names correctly. No sample data is invented.
       </p>
+      {localStorage.getItem("h2h-device-mode") === "true" && (
+        <Button className="w-full" disabled={busy} onClick={() => void backupDevice()}>Download full device backup</Button>
+      )}
       <Button className="w-full" size="lg" disabled={busy} onClick={() => void exportAll()}>
         {busy ? "Preparing…" : "Download purchases, sales & expenses"}
       </Button>
