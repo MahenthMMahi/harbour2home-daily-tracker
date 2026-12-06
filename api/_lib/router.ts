@@ -1,7 +1,7 @@
 import { loginInput } from "../../shared/validations.js";
 import { businessApi, json, readJson } from "../../shared/business-api.js";
 import { checkOwnerPassword, clearSessionCookie, createSessionCookie, loginAllowed, readSession } from "./auth.js";
-import { mockStoreEnabled } from "./env.js";
+import { isProd, mockStoreEnabled, sheetsConfigured } from "./env.js";
 
 import { getStore } from "./store.js";
 
@@ -10,8 +10,11 @@ export async function handleApi(request: Request): Promise<Response> {
   const path = url.pathname.replace(/\/$/, "") || "/";
   const method = request.method.toUpperCase();
 
+  if (isProd() && !sheetsConfigured()) {
+    return json({ok:false, storage:"sheets", deviceOnly:false, error:"Google Sheets setup is incomplete. Add the service-account credentials in Vercel Production and redeploy."},503);
+  }
   if (path === "/api/health") {
-    return json({ ok: true, mock: mockStoreEnabled(), deviceOnly: Boolean(process.env.VERCEL) && mockStoreEnabled() });
+    return json({ ok: true, mock: mockStoreEnabled(), deviceOnly: false });
   }
 
   if (path === "/api/auth/login" && method === "POST") {

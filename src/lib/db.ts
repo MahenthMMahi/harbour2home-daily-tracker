@@ -18,8 +18,8 @@ class HarbourDB extends Dexie {
   closings!: Table<DailyClosing, string>;
   meta!: Table<{ key: string; value: string }, string>;
 
-  constructor() {
-    super(localStorage.getItem("h2h-device-mode") === "true" ? "harbour2home-device" : "harbour2home");
+  constructor(name = "harbour2home") {
+    super(name);
     this.version(1).stores({
       pending: "id, entity, createdAt",
       fish: "id, name, active",
@@ -33,6 +33,7 @@ class HarbourDB extends Dexie {
 }
 
 export const db = new HarbourDB();
+export const legacyDeviceDb = new HarbourDB("harbour2home-device");
 
 export async function queueOp(entity: SyncEntity, op: "create" | "update", payload: SyncPayload, id: string): Promise<void>;
 export async function queueOp(entity: SyncEntity, op: "delete", payload: SyncPayload | undefined, id: string): Promise<void>;

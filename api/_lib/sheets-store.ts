@@ -1,7 +1,7 @@
 import { google } from "googleapis";
 import { DEFAULT_FISH } from "../../shared/types.js";
 import type { DailyClosing, Expense, Fish, Purchase, Sale, StoreSnapshot, SyncItem } from "../../shared/types.js";
-import { parseServiceAccount } from "./env.js";
+import { parseServiceAccount, spreadsheetId } from "./env.js";
 import { newId, nowIso } from "./ids.js";
 import type { DataStore } from "./store.js";
 
@@ -81,7 +81,7 @@ export const HEADERS = {
 export class SheetsStore implements DataStore {
   source = "sheets" as const;
   private queue: Promise<void> = Promise.resolve();
-  private spreadsheetId = process.env.GOOGLE_SHEETS_ID ?? "";
+  private spreadsheetId = spreadsheetId;
 
   private run<T>(fn: () => Promise<T>): Promise<T> {
     const next = this.queue.then(fn, fn);
