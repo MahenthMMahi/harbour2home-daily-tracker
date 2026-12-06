@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { legacyDeviceDb } from "@/lib/db";
+import { db } from "@/lib/db";
 import { api } from "@/lib/api";
 import type { Expense, Purchase, Sale } from "../../shared/types";
 
@@ -31,7 +31,7 @@ function download(name: string, content: string, type = "text/csv;charset=utf-8"
   URL.revokeObjectURL(url);
 }
 
-export function DeviceBackup() {
+export function ExportPage() {
   const [busy, setBusy] = useState(false);
 
   async function backupDevice() {
@@ -39,7 +39,7 @@ export function DeviceBackup() {
     try {
       const save = async () => {
         const raw = localStorage.getItem("harbour2home-device-ledger");
-        const pending = await legacyDeviceDb.pending.toArray();
+        const pending = await db.pending.toArray();
         if (!raw && !pending.length) throw new Error("No device records to back up yet.");
         const backup = { version: 1, exportedAt: new Date().toISOString(), ledger: raw ? JSON.parse(raw) : null, pending };
         download("harbour2home-backup-" + Date.now() + ".json", JSON.stringify(backup, null, 2), "application/json");
@@ -54,11 +54,6 @@ export function DeviceBackup() {
     }
   }
 
-  return <Button disabled={busy} onClick={() => void backupDevice()}>Download full device backup</Button>;
-}
-
-export function ExportPage() {
-  const [busy, setBusy] = useState(false);
   async function exportAll() {
     setBusy(true);
     try {
@@ -84,7 +79,9 @@ export function ExportPage() {
       <p className="text-sm text-muted-foreground">
         Downloads UTF-8 CSV with a BOM so Excel opens Indian currency and Malayalam names correctly. No sample data is invented.
       </p>
-      <DeviceBackup />
+      {localStorage.getItem("h2h-device-mode") === "true" && (
+        <Button className="w-full" disabled={busy} onClick={() => void backupDevice()}>Download full device backup</Button>
+      )}
       <Button className="w-full" size="lg" disabled={busy} onClick={() => void exportAll()}>
         {busy ? "Preparing…" : "Download purchases, sales & expenses"}
       </Button>
